@@ -97,10 +97,10 @@ def convert_trapspace(traps):
 class SimulationIterator:
     def __init__(self, simulation):
         self.simulation = simulation
-        self.nodes = simulation.getNodes()
+        self.nodes = self.simulation.getNodes()
 
     def __iter__(self):
-        self.iterator = simulation.iterator()
+        self.iterator = self.simulation.iterator()
         return self
 
     def __next__(self):
