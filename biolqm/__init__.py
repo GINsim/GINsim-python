@@ -94,27 +94,24 @@ def convert_trapspace(traps):
     return [ get_model_state(traps.nodes, state.pattern) for state in traps ]
 
 
-class SimulationIterable:
-    def __init__(self, simulation):
-        self.simulation = simulation
-    
-    def __iter__(self):
-        return SimulationIterator(self.simulation)
-
 class SimulationIterator:
     def __init__(self, simulation):
-        self.iterator = simulation.iterator()
+        self.simulation = simulation
         self.nodes = simulation.getNodes()
-    
+
+    def __iter__(self):
+        self.iterator = simulation.iterator()
+        return self
+
     def __next__(self):
         if self.iterator.hasNext():
             return get_model_state(self.nodes, self.iterator.next())
-        raise StopIteration()
+        raise StopIteration
 
 def convert_trace(simulation):
     if simulation == None:
         return []
-    return SimulationIterable(simulation)
+    return SimulationIterator(simulation)
 
 _japi_wrappers = set()
 _japi_converters = {
