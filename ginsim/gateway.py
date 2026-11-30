@@ -1,5 +1,6 @@
 
 import atexit
+import os
 import subprocess
 from subprocess import PIPE
 
@@ -21,10 +22,22 @@ class LQMProxy(object):
 
 japi = LQMProxy()
 
+# see https://github.com/GINsim/GINsim-python/pull/24
+_JAVA_OPENS = "--add-opens=java.base/java.util=ALL-UNNAMED"
+
 def start():
     assert (not __env)
+
+    java_opts = os.environ.get("JDK_JAVA_OPTIONS", "").split()
+    if _JAVA_OPENS not in java_opts:
+        environ = os.environ.copy()
+        environ["JDK_JAVA_OPTIONS"] = " ".join(java_opts+[_JAVA_OPENS])
+    else:
+        environ = None
+
     __env["proc"] = subprocess.Popen(["GINsim", "-py"], \
-                        stdout=PIPE, stdin=PIPE, stderr=PIPE)
+                        stdout=PIPE, stdin=PIPE, stderr=PIPE,
+                        env=environ)
     port = int(__env["proc"].stdout.readline().strip())
 
     # start the gateway and return the entry point (GINsim's ScriptLauncher)
