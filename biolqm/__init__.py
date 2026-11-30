@@ -123,22 +123,44 @@ _japi_converters = {
 
 def _japi_start():
     current_module = __import__(__name__)
-    
-    for tool in japi.java.jvm.org.colomoto.biolqm.service.LQMServiceManager.getTools():
+    services = japi.java.jvm.org.colomoto.biolqm.service.LQMServiceManager
+
+    tools_registered = 0
+    for tool in services.getTools():
         name = tool.getID()
         wrapper = LQMTool(tool)
         setattr(current_module, name, wrapper)
         _japi_wrappers.add(name)
+        tools_registered += 1
         aliases = tool.getAliases()
         if aliases:
             for alias in aliases:
                 setattr(current_module, alias, wrapper)
 
-    for mod in japi.java.jvm.org.colomoto.biolqm.service.LQMServiceManager.getModifiers():
+    for mod in services.getModifiers():
         name = mod.getID()
         wrapper = LQMModifier(mod)
         setattr(current_module, name, wrapper)
         _japi_wrappers.add(name)
+
+    # Do not fail silently if the Java side has tools that Python could not
+    # read: the user would only see an AttributeError on biolqm.fixpoints.
+    if tools_registered == 0:
+        try:
+            java_tools = services.getTools().size()
+        except Exception:
+            java_tools = 0
+        if java_tools:
+            import warnings
+            warnings.warn(
+                "bioLQM reports %d tools on the Java side, but none could be "
+                "read from Python, so biolqm.fixpoints and the other tools are "
+                "not available. On Java 17 or later, py4j cannot iterate "
+                "java.util collections unless java.base/java.util is opened "
+                "to ALL-UNNAMED (--add-opens=java.base/java.util=ALL-UNNAMED)."
+                % java_tools,
+                RuntimeWarning,
+            )
 
 def _japi_stop():
     current_module = __import__(__name__)
