@@ -31,11 +31,12 @@ jobs:
     - run: sed -i "s:9999:${VERSION//*v/}:" setup.py conda/meta.yaml
       env:
           VERSION: ${{ github.ref }}
-    - uses: s-weigand/setup-conda@v1
+    - uses: conda-incubator/setup-miniconda@v3
+      with:
+          python-version: "3.12"
     - name: prepare
       run: |
         conda install -y python=3.12 anaconda-client conda-build conda-verify
-        conda config --set channel_priority strict
         conda config --set anaconda_upload yes
     - name: build
       run: |
